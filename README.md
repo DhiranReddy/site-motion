@@ -76,7 +76,8 @@ It cannot rescue weak content or missing photos. Some effects do not run in Fire
 [Remove AI Tells](https://github.com/DhiranReddy/remove-ai-tells) ·
 [Design Translator](https://github.com/DhiranReddy/design-translator) ·
 [SEO Launch](https://github.com/DhiranReddy/seo-launch) ·
-[UI Library Picker](https://github.com/DhiranReddy/ui-library-picker)
+[UI Library Picker](https://github.com/DhiranReddy/ui-library-picker) ·
+[Animation Toolkit](https://github.com/DhiranReddy/animation-toolkit)
 
 ## License
 

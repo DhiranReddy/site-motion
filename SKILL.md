@@ -94,7 +94,7 @@ To carry a photo from a list to its page, give both the same name. A name may ap
 
 - In a single-page app, wrap the route change in `document.startViewTransition`, or use the router's own option.
 - Chrome, Edge and Safari support it between pages. Firefox supports it only within one page, so there the link simply works as before. That is fine: never delay a link to play an animation.
-- Do not add a loading curtain. It makes a fast site slower.
+- **Colour cover:** one block in the brand colour sweeps over the old page and off the new one. It suits studios and portfolios. Keep the whole change under 500 ms, start loading the next page at once, and never hold a page that is ready.
 
 ## Parallax and scroll animation
 
@@ -122,7 +122,10 @@ To carry a photo from a list to its page, give both the same name. A name may ap
 
 ## Cursor interactions
 
-Use the pointer to show something real: a preview of the project whose name is hovered, a "Drag" label over a slider, a lens on a detailed photo.
+Two kinds are worth having:
+
+- **Preview:** hovering a name in a list shows its photo, beside the pointer or in a fixed place on the right. Fade the other names slightly.
+- **Lean:** large words, stickers or cut-outs shift a few pixels toward or away from the pointer, each by a different amount. Keep it under 12 px, and never on text people need to read.
 
 - Keep the normal cursor visible. Replacing it costs precision, and people who enlarge their pointer lose it.
 - Only inside `@media (hover: hover) and (pointer: fine)`. On touch, show the preview in the page.
@@ -147,6 +150,110 @@ function followPointer(area, preview) {
   });
 }
 ```
+
+## Ten effects by name
+
+People often ask for one of these directly. Build the one that fits the subject, and do not collect them.
+
+| Effect | What it does | Fits when | Main risk |
+|---|---|---|---|
+| **Parallax layers** | Cut-out objects at different depths pass in front of and behind the headline | You have two to four clean cut-outs | Objects covering the words |
+| **Scroll video** | A clip plays forward and back with the scroll | The product changes: pours, opens, assembles | Heavy files, and jerky playback on phones |
+| **Link preview** | Hovering a name shows its photo | Lists of places, projects or people | Touch users never see it |
+| **Rising lines** | Headline lines come up one by one | One hero, once | Delays the most important text |
+| **Hero zoom** | The page moves through an opening, such as a lens, window or door | The subject has a real opening | Blurry when enlarged |
+| **Circle reveal** | A photo opens from a growing circle | One striking photo with a short line of text | Text unreadable halfway |
+| **Film grain** | A faint moving texture over the page | Film, music, night, vintage | Drains batteries, muddies text |
+| **Curved text** | Words follow a road, river or rim in the photo | The photo has a clear line to follow | Drifts off the line at other sizes |
+| **Logo menu** | The mark opens into the menu, such as a paint fan | The logo is an object that opens | Nobody finds the menu |
+| **Sticky titles** | Section names pile up at the top as you scroll | Three to five short sections, such as a food menu | Fills a small screen |
+
+### One pinned stage for the big ones
+
+Circle reveal, hero zoom and scroll video all need a scene that holds still while the reader scrolls. Where the browser lacks support, or with reduced motion, it is a normal one-screen section showing the finished picture.
+
+```css
+.pin__stage { position: relative; height: 100vh; height: 100svh; overflow: clip; }
+.pin__layer { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .pin { height: 220vh; view-timeline: --pin block; }
+    .pin__stage { position: sticky; top: 0; }
+    .pin .circle, .pin .zoom { animation: circle-open linear both; animation-timeline: --pin; animation-range: contain 0% contain 85%; }
+    .pin .zoom { animation-name: zoom-through; transform-origin: var(--hole, 50% 50%); }
+  }
+}
+@keyframes circle-open { from { clip-path: circle(0%); } to { clip-path: circle(75%); } }
+@keyframes zoom-through { 80% { opacity: 1; } to { transform: scale(9); opacity: 0; } }
+```
+
+- **Circle reveal.** Put the photo and a light copy of the headline together inside `.circle`, on top of the dark headline. The words then change colour exactly at the edge of the circle. Give the copy `aria-hidden="true"`.
+- **Hero zoom.** The front image is a cut-out with a transparent hole, and the scene sits behind it. Set `--hole` to the centre of the hole, such as `38% 46%`. Without support the front image simply stays, so the page must make sense that way.
+- **Length.** One extra screen of scrolling is enough. Long pinned scenes feel like a broken page.
+
+### Scroll video
+
+```js
+function scrubVideo(pin, video) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { video.controls = true; return; }
+  pin.style.height = '220vh';
+  Object.assign(video.parentElement.style, { position: 'sticky', top: 0 });
+  let queued = false;
+  const seek = () => {
+    queued = false;
+    const box = pin.getBoundingClientRect();
+    const progress = Math.min(1, Math.max(0, -box.top / (box.height - innerHeight)));
+    if (video.duration && !video.seeking) video.currentTime = progress * (video.duration - .05);
+  };
+  const queue = () => { if (!queued) { queued = true; requestAnimationFrame(seek); } };
+  addEventListener('scroll', queue, { passive: true });
+  for (const type of ['loadedmetadata', 'seeked']) video.addEventListener(type, queue);
+}
+```
+
+Use `<video muted playsinline preload="auto" poster="…">`, 3 to 6 seconds long. Normal files jump because they store few full frames, so encode with one every few frames: `ffmpeg -i in.mp4 -an -vf scale=1280:-2 -c:v libx264 -crf 25 -g 6 -movflags +faststart out.mp4`. The host must support range requests (most do, simple local servers do not), or the clip stays on its first frame. Aim under 3 MB, start loading it only when it is near, and test on a real phone. If it stutters there, use a set of still images drawn on a canvas.
+
+### Rising lines, grain, titles and fan
+
+```css
+.line { display: block; overflow: clip; padding-block: .12em; margin-block: -.12em; }
+.grain { position: fixed; inset: -100px; z-index: 50; pointer-events: none; opacity: .07;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E"); }
+.titles h2 { position: sticky; top: calc((var(--i) - 1) * 52px); min-height: 52px; margin: 0; z-index: 1; }
+.fan { position: relative; width: 60px; height: 220px; }
+.fan a { position: absolute; inset: 0; transform-origin: 50% calc(100% - 24px); visibility: hidden; }
+.fan[data-open] a { visibility: visible; transform: rotate(calc((var(--i) - 1) * 18deg)); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .line > span { display: block; animation: rise 600ms cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc((var(--i) - 1) * 90ms); }
+  .grain { animation: grain 600ms steps(1) infinite; }
+  .fan a { transition: transform 260ms cubic-bezier(.2, .8, .2, 1), visibility 260ms; }
+}
+@keyframes rise { from { transform: translateY(110%); } }
+@keyframes grain { 0% { transform: none; } 25% { transform: translate(-60px, 40px); } 50% { transform: translate(50px, -70px); } 75% { transform: translate(-30px, -50px); } }
+@media (max-height: 560px) { .titles h2 { top: 0; } }
+```
+
+- **Rising lines.** Break the lines yourself, by meaning, and check them at 320 px. The last line should be in place within a second. Hero only, never on every heading.
+- **Grain.** Keep it under about 8% and check text contrast with it on. Do not use `mix-blend-mode` over a whole page: it slows scrolling. Hide it on pages with long reading.
+- **Sticky titles.** All the headings must share one parent, or each one leaves with its own section. Give anchors `scroll-margin-top` so the pile does not cover them.
+- **Fan menu.** The logo becomes a real `<button>` with the word "Menu" near it, `aria-expanded`, and Escape to close. Keep it to five links with readable labels, and keep a normal link to the home page. On phones, use a plain list.
+
+### Curved text
+
+Draw the line in the same SVG as the photo, so both scale together and the words never leave the road:
+
+```html
+<h2 class="visually-hidden">Take the long way home</h2>
+<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <image href="road.jpg" width="1600" height="900" />
+  <path id="road" d="M100 200 C 500 100, 500 700, 900 600 S 1400 400, 1500 700" fill="none" />
+  <text font-size="72" fill="#fff"><textPath href="#road">TAKE THE LONG WAY HOME</textPath></text>
+</svg>
+```
+
+Trace the path over the real photo. Tight bends make letters collide, so keep curves wide or add letter spacing. On a tall phone screen the sides are cropped, so give it its own photo and path there.
 
 ## Media showcase
 

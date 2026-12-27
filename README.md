@@ -14,6 +14,7 @@
 <p align="center">
   <img alt="Claude skill" src="https://img.shields.io/badge/Claude-Skill-D97757">
   <img alt="Details: 7" src="https://img.shields.io/badge/Details-7-0a5c36">
+  <img alt="Named_effects: 10" src="https://img.shields.io/badge/Named_effects-10-0a5c36">
   <img alt="License: MIT" src="https://img.shields.io/badge/License-MIT-000">
 </p>
 
@@ -34,6 +35,7 @@ A cheap site and an expensive one often have the same sections. The difference i
 | **Scroll** | Parallax, things that move because of where you are, never taking over the scroll |
 | **Cursor** | Previews and labels, with touch and keyboard equivalents |
 | **Media showcase** | Side column, ring, grow to full, drag row |
+| **Ten named effects** | Parallax layers, scroll video, link preview, rising lines, hero zoom, circle reveal, film grain, curved text, logo menu, sticky titles |
 | **Safety** | Reduced motion, Firefox, short screens, scripts off |
 
 ## Install

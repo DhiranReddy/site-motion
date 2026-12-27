@@ -77,6 +77,8 @@ Stack, with no script:
 
 No parent may have `overflow: hidden`, or sticky stops working. Use `overflow: clip`.
 
+**Tabbing backwards can land on a covered card.** The browser thinks a link under another card is already in view, so it does not scroll. When a link on a covered card gets keyboard focus, scroll the page to where that card sat on top. Test with Shift+Tab from below the stack.
+
 ## Page transitions
 
 For a normal multi-page site, two lines give every link a smooth change. Put them on both pages:
@@ -86,7 +88,7 @@ For a normal multi-page site, two lines give every link a smooth change. Put the
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 220ms; }
 ```
 
-To carry a photo from a list to its page, give both the same name. A name may appear only once per page, so set it on the tapped card or from the item's own ID:
+To carry a photo from a list to its page, give both the same name. A name may appear only once per page, so set it on the tapped card or from the item's own ID. A title can travel too, but only if both pages set it in the same font, weight and letter spacing. Otherwise it shows a ghost halfway:
 
 ```css
 .project__photo { view-transition-name: var(--photo); } /* style="--photo: photo-42" on both pages */

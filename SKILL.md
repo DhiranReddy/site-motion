@@ -127,6 +127,8 @@ Two kinds are worth having:
 - **Preview:** hovering a name in a list shows its photo, beside the pointer or in a fixed place on the right. Fade the other names slightly.
 - **Lean:** large words, stickers or cut-outs shift a few pixels toward or away from the pointer, each by a different amount. Keep it under 12 px, and never on text people need to read.
 
+Rules for both:
+
 - Keep the normal cursor visible. Replacing it costs precision, and people who enlarge their pointer lose it.
 - Only inside `@media (hover: hover) and (pointer: fine)`. On touch, show the preview in the page.
 - Whatever hovering reveals must also appear on keyboard focus.

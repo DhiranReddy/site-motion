@@ -30,7 +30,7 @@ A cheap site and an expensive one often have the same sections. The difference i
 
 ![The project section of a portfolio, scrolled side by side. Before: four small tiles in a grid. After: large sheets that stack over each other, and a project title that travels to its own page.](examples/before-after.gif)
 
-My own [portfolio](https://dhiranreddy.cyou), changed with this skill. The new version is on a test branch, so the live site still looks like the left side.
+My own [portfolio](https://dhiranreddy.cyou), changed with this skill. The right side is what is live now.
 
 - **One signature move.** Four small tiles became large sheets that slide over each other.
 - **Pages connect.** Opening a case study carries its title across to the new page, and back again.
